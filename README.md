@@ -6,6 +6,10 @@ one codebase — that runs fully with **zero setup** in local mode,
 and switches to Firebase Auth + Cloud Firestore when you supply
 your own Firebase configuration and sign in.
 
+**Live demo:** <https://enonymous1.github.io/flutter-barcode-wizard/>
+— the web build in local/manual-entry mode (type a barcode;
+items stay in your browser). No account, nothing uploaded.
+
 ## Lineage
 
 The same app, three stacks, one workflow:
@@ -69,7 +73,8 @@ DPR, touch, user agent, theme, and commit for each shot.
     config-gated account + cloud store
   - `url_launcher` — external links open outside the app
 - GitHub Actions CI: format/analyze/test/web on Ubuntu, Android
-  debug build, iOS no-codesign build on macOS (see
+  debug build, iOS no-codesign build on macOS; GitHub Pages
+  deploy of the web build (see
   [`docs/workflows.md`](docs/workflows.md))
 
 ## Setup
@@ -180,6 +185,18 @@ flutter build web --release
 
 Screenshots: `python3 tools/capture_screenshots.py` (needs
 Playwright + Chromium; serves `build/web` itself).
+
+## Deployment
+
+The live demo is the Flutter web build deployed to GitHub Pages
+by `.github/workflows/pages.yml` (validate → build → deploy on
+every push to `main`). In the repository settings, **Pages →
+Build and deployment → Source must be "GitHub Actions"**, not
+"Deploy from a branch" — the workflow builds with
+`--base-href /flutter-barcode-wizard/` for the project subpath
+and `--no-web-resources-cdn` so CanvasKit is self-hosted instead
+of loading from Google's CDN. The deployed build has no Firebase
+configuration, so it runs in local/manual-entry mode.
 
 ## License
 

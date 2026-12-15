@@ -98,7 +98,7 @@ class HelpScreen extends StatelessWidget {
             title: 'About',
             children: <Widget>[
               const Text(
-                'Barcode Wizard v3.0.0, rebuilt in Flutter. The '
+                'Barcode Wizard v3.0.1, rebuilt in Flutter. The '
                 'same app shipped as a 2023 UIKit original (v1) '
                 'and a SwiftUI rewrite (v2); v3 keeps the '
                 'workflow and behavior, and runs on Android, iOS, '

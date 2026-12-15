@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.0.1 — 2026-12-15
+
+- **GitHub Pages deployment.** v3.0.0 shipped CI that built the
+  web app but no workflow that deployed it, so the repository
+  homepage URL 404'd. `.github/workflows/pages.yml` now
+  validates (format/analyze/test), builds the web app with
+  `--base-href /flutter-barcode-wizard/` and
+  `--no-web-resources-cdn` (CanvasKit self-hosted, no Google
+  CDN), and deploys it to GitHub Pages on every push to `main`.
+  The deployed demo runs in local/manual-entry mode. Pages
+  source must be set to "GitHub Actions" in repository settings.
+  Guard tests pin the base href, the self-hosted resources flag,
+  and the split deploy job.
+
 ## 3.0.0 — 2026-12-15
 
 Flutter rebuild of Barcode Wizard — the third stack for the same
