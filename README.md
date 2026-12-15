@@ -46,7 +46,9 @@ The same app, three stacks, one workflow:
 
 ## Screenshots
 
-<!-- SCREENSHOTS -->
+| <img src="screenshots/desktop-dark.png" width="480" alt="Saved items on desktop, dark mode"> | <img src="screenshots/desktop-light.png" width="480" alt="Saved items on desktop, light mode"> |
+| --- | --- |
+| <img src="screenshots/mobile-dark.png" width="300" alt="Saved items on a phone, dark mode"> | <img src="screenshots/mobile-light.png" width="300" alt="Saved items on a phone, light mode"> |
 
 Captured from the real web build with Playwright device
 descriptors (Desktop Chrome and Pixel 7 emulation, not real

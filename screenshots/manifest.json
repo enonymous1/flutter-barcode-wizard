@@ -1,0 +1,60 @@
+{
+  "captured_at": "2026-12-15T14:56:17.000567+00:00",
+  "commit": "b6efdfc24787914ec7f812c45f006078fe39d94d",
+  "source": "flutter build web --release, served locally",
+  "emulation": "Playwright device descriptors; not real hardware",
+  "shots": [
+    {
+      "file": "desktop-dark.png",
+      "device": "Desktop Chrome",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 1,
+      "is_mobile": false,
+      "has_touch": false,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+      "theme": "dark"
+    },
+    {
+      "file": "desktop-light.png",
+      "device": "Desktop Chrome",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 1,
+      "is_mobile": false,
+      "has_touch": false,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+      "theme": "light"
+    },
+    {
+      "file": "mobile-dark.png",
+      "device": "Pixel 7",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "device_scale_factor": 2.625,
+      "is_mobile": true,
+      "has_touch": true,
+      "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+      "theme": "dark"
+    },
+    {
+      "file": "mobile-light.png",
+      "device": "Pixel 7",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "device_scale_factor": 2.625,
+      "is_mobile": true,
+      "has_touch": true,
+      "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+      "theme": "light"
+    }
+  ]
+}

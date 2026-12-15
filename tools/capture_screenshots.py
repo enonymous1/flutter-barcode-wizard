@@ -98,7 +98,10 @@ def git_commit(root: Path) -> str:
 def seed_script(theme: str) -> str:
     # shared_preferences on web stores each value JSON-encoded
     # under a "flutter." prefix.
-    items = json.dumps(json.dumps(SEED_ITEMS))
+    # The app stores the items as a JSON string; shared_preferences
+    # JSON-encodes that string again, and the JS literal below is
+    # a third layer. Theme mode is a plain string: two layers.
+    items = json.dumps(json.dumps(json.dumps(SEED_ITEMS)))
     mode = json.dumps(json.dumps(theme))
     return (
         f"localStorage.setItem('flutter.barcode_wizard/items/v1', {items});"
@@ -140,9 +143,17 @@ def main() -> int:
     try:
         with sync_playwright() as playwright:
             executable = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
+            args = ["--no-sandbox"]
+            proxy = os.environ.get("CHROMIUM_PROXY")
+            if proxy:
+                # Headless Chromium behind a MITM egress proxy
+                # needs the proxy (and its CA tolerated) to fetch
+                # CanvasKit from the Flutter CDN.
+                args += [f"--proxy-server={proxy}",
+                         "--ignore-certificate-errors"]
             browser = playwright.chromium.launch(
                 executable_path=executable or None,
-                args=["--no-sandbox"],
+                args=args,
             )
             for form, device_name, viewport, theme in SHOTS:
                 device = dict(playwright.devices[device_name])
@@ -154,9 +165,16 @@ def main() -> int:
                 page.goto(url, wait_until="networkidle")
                 # Flutter web renders to canvas; give the first
                 # frames and the seeded list time to settle.
-                page.wait_for_timeout(4000)
+                page.wait_for_timeout(6000)
                 filename = f"{form}-{theme}.png"
                 page.screenshot(path=str(out_dir / filename))
+                size = (out_dir / filename).stat().st_size
+                if size < 15000:
+                    raise RuntimeError(
+                        f"{filename} is only {size} bytes; the app "
+                        "likely did not render (CanvasKit CDN "
+                        "unreachable? see CHROMIUM_PROXY)"
+                    )
                 manifest["shots"].append(
                     {
                         "file": filename,
