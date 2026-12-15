@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controllers/item_list_controller.dart';
 import '../models/product_item.dart';
+import '../services/demo_items.dart';
 import 'item_detail_screen.dart';
 
 /// Saved items: searchable, swipe-to-delete (with confirmation),
@@ -10,11 +11,18 @@ class ItemsScreen extends StatelessWidget {
   const ItemsScreen({
     required this.controller,
     required this.onScanRequested,
+    this.showDemoBanner = false,
+    this.onDismissDemoBanner,
     super.key,
   });
 
   final ItemListController controller;
   final VoidCallback onScanRequested;
+
+  /// Eligible (web, local mode, not dismissed); the banner
+  /// itself only renders while demo items are in the list.
+  final bool showDemoBanner;
+  final VoidCallback? onDismissDemoBanner;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +31,8 @@ class ItemsScreen extends StatelessWidget {
       builder: (context, _) {
         return Column(
           children: <Widget>[
+            if (showDemoBanner && DemoItemSeeder.presentIn(controller.items))
+              _DemoBanner(onDismiss: onDismissDemoBanner),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: SearchBar(
@@ -173,6 +183,43 @@ class _ItemThumbnail extends StatelessWidget {
             child: Icon(Icons.image_not_supported_outlined),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Explains the seeded items on a first web visit, so demo
+/// data is never mistaken for the visitor's own. Dismissal is
+/// persisted by the caller.
+class _DemoBanner extends StatelessWidget {
+  const _DemoBanner({this.onDismiss});
+
+  final VoidCallback? onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      color: scheme.secondaryContainer,
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.info_outline, color: scheme.onSecondaryContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Demo items — delete them, or scan/type a barcode '
+              'to add your own.',
+              style: TextStyle(color: scheme.onSecondaryContainer),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Dismiss demo items banner',
+            icon: const Icon(Icons.close),
+            color: scheme.onSecondaryContainer,
+            onPressed: onDismiss,
+          ),
+        ],
       ),
     );
   }

@@ -19,10 +19,19 @@ enum StorageMode {
 /// Help, as real content: scanning, not-found items, where items
 /// live in each mode, account, data sources, and lineage.
 class HelpScreen extends StatelessWidget {
-  const HelpScreen({required this.storageMode, this.signedInEmail, super.key});
+  const HelpScreen({
+    required this.storageMode,
+    this.signedInEmail,
+    this.onRestoreDemoItems,
+    super.key,
+  });
 
   final StorageMode storageMode;
   final String? signedInEmail;
+
+  /// Web + local mode only; null hides the demo section.
+  /// Returns how many demo items were re-added.
+  final Future<int> Function()? onRestoreDemoItems;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +76,29 @@ class HelpScreen extends StatelessWidget {
               ),
             ],
           ),
+          if (onRestoreDemoItems != null)
+            _Section(
+              title: 'Demo items',
+              children: <Widget>[
+                const Text(
+                  'On the web, a first visit seeds four demo items '
+                  'so the list is not empty. They live only in '
+                  'this browser, are never uploaded, and deleting '
+                  'them stays deleted. Restoring re-adds any '
+                  'missing ones without overwriting items you '
+                  'already have.',
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _restoreDemoItems(context),
+                    icon: const Icon(Icons.restore_outlined),
+                    label: const Text('Restore demo items'),
+                  ),
+                ),
+              ],
+            ),
           if (storageMode != StorageMode.localUnconfigured)
             const _Section(
               title: 'Account',
@@ -98,7 +130,7 @@ class HelpScreen extends StatelessWidget {
             title: 'About',
             children: <Widget>[
               const Text(
-                'Barcode Wizard v3.0.1, rebuilt in Flutter. The '
+                'Barcode Wizard v3.0.2, rebuilt in Flutter. The '
                 'same app shipped as a 2023 UIKit original (v1) '
                 'and a SwiftUI rewrite (v2); v3 keeps the '
                 'workflow and behavior, and runs on Android, iOS, '
@@ -112,6 +144,22 @@ class HelpScreen extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _restoreDemoItems(BuildContext context) async {
+    final added = await onRestoreDemoItems!();
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          added == 0
+              ? 'Demo items are already here.'
+              : 'Restored $added demo item${added == 1 ? '' : 's'}.',
+        ),
       ),
     );
   }

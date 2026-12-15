@@ -1,6 +1,7 @@
 import 'package:barcode_wizard/app.dart';
 import 'package:barcode_wizard/controllers/theme_controller.dart';
 import 'package:barcode_wizard/models/product_item.dart';
+import 'package:barcode_wizard/services/demo_items.dart';
 import 'package:barcode_wizard/services/item_store.dart';
 import 'package:barcode_wizard/services/lookup_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,8 +12,10 @@ Future<ThemeController> _pumpApp(
   WidgetTester tester, {
   ItemStore? store,
   ProductLookupService? lookup,
+  DemoItemSeeder? demoSeeder,
+  Map<String, Object> initialPrefs = const <String, Object>{},
 }) async {
-  SharedPreferences.setMockInitialValues(<String, Object>{});
+  SharedPreferences.setMockInitialValues(initialPrefs);
   final themeController = ThemeController();
   await themeController.load();
   await tester.pumpWidget(
@@ -20,6 +23,7 @@ Future<ThemeController> _pumpApp(
       themeController: themeController,
       localStore: store ?? InMemoryItemStore(),
       lookupService: lookup ?? FakeLookupService(),
+      demoSeeder: demoSeeder,
       // No camera in the test environment; manual entry is the
       // path under test, exactly as on an emulator or the web.
       enableCamera: false,
@@ -120,5 +124,53 @@ void main() {
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(themeController.mode, ThemeMode.dark);
+  });
+
+  testWidgets('first web visit shows demo items and a dismissible banner', (
+    tester,
+  ) async {
+    await _pumpApp(
+      tester,
+      store: LocalItemStore(),
+      demoSeeder: DemoItemSeeder(isWeb: true),
+    );
+    expect(find.text('Nutella'), findsOneWidget);
+    expect(find.text('Example Widget'), findsOneWidget);
+    expect(find.textContaining('Demo items'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Dismiss demo items banner'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Demo items'), findsNothing);
+    // Items stay; only the banner goes, and dismissal persists.
+    expect(find.text('Nutella'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(DemoItemSeeder.bannerDismissedKey), isTrue);
+  });
+
+  testWidgets('help offers demo restore on web in local mode', (tester) async {
+    await _pumpApp(
+      tester,
+      store: LocalItemStore(),
+      demoSeeder: DemoItemSeeder(isWeb: true),
+    );
+    await tester.tap(find.text('Help'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Restore demo items'), 200);
+    await tester.pumpAndSettle();
+    expect(find.text('Restore demo items'), findsOneWidget);
+    await tester.tap(find.text('Restore demo items'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo items are already here.'), findsOneWidget);
+  });
+
+  testWidgets('no demo banner or restore off the web', (tester) async {
+    await _pumpApp(tester, demoSeeder: DemoItemSeeder(isWeb: false));
+    expect(find.text('No saved items yet'), findsOneWidget);
+    expect(find.textContaining('Demo items'), findsNothing);
+    await tester.tap(find.text('Help'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Restore demo items'), findsNothing);
   });
 }

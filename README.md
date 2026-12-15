@@ -9,6 +9,11 @@ your own Firebase configuration and sign in.
 **Live demo:** <https://enonymous1.github.io/flutter-barcode-wizard/>
 — the web build in local/manual-entry mode (type a barcode;
 items stay in your browser). No account, nothing uploaded.
+A first visit seeds four demo items (the ones in the
+screenshots below) so the list is not empty; delete them and
+they stay deleted, or restore them from Help. Demo items are
+web/local only — Android/iOS start empty, and they never sync
+to Firestore.
 
 ## Lineage
 

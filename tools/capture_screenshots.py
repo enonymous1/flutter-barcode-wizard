@@ -1,9 +1,11 @@
 """Capture README screenshots from the real Flutter web build.
 
 Serves build/web on the next available port from a preferred one
-(never kills whatever holds a port), seeds local-mode items and
-the theme mode through localStorage exactly as
-shared_preferences writes them, and captures four shots with
+(never kills whatever holds a port), seeds only the theme mode
+through localStorage exactly as shared_preferences writes it
+(the app self-seeds its four demo items on a first web visit,
+so a fresh context matches the live first-visit state), and
+captures four shots with
 Playwright device descriptors: desktop (Desktop Chrome,
 1440x900) and mobile (Pixel 7 viewport/DPR/touch/UA), each in
 dark and light. These are emulated devices, not real hardware.
@@ -37,32 +39,6 @@ SHOTS = [
 ]
 PREFERRED_PORT = 8773
 
-SEED_ITEMS = [
-    {
-        "code": "3017620422003",
-        "company": "Ferrero",
-        "description": "Nutella",
-        "size": "400 g",
-    },
-    {
-        "code": "012345678905",
-        "company": "Example Co",
-        "description": "Example Widget",
-        "size": "12 oz",
-    },
-    {
-        "code": "737628064502",
-        "company": "Example Foods",
-        "description": "Thai Peanut Noodle Kit",
-        "size": "155 g",
-    },
-    {
-        "code": "4000417675217",
-        "company": "Example Sweets",
-        "description": "Chocolate Bar",
-        "size": "100 g",
-    },
-]
 
 
 def repo_root() -> Path:
@@ -97,23 +73,26 @@ def git_commit(root: Path) -> str:
 
 def seed_script(theme: str) -> str:
     # shared_preferences on web stores each value JSON-encoded
-    # under a "flutter." prefix.
-    # The app stores the items as a JSON string; shared_preferences
-    # JSON-encodes that string again, and the JS literal below is
-    # a third layer. Theme mode is a plain string: two layers.
-    items = json.dumps(json.dumps(json.dumps(SEED_ITEMS)))
+    # under a "flutter." prefix. Theme mode is a plain string,
+    # so the JS literal is a second layer. Items are not seeded
+    # here: the app seeds its demo items itself on first visit.
     mode = json.dumps(json.dumps(theme))
-    return (
-        f"localStorage.setItem('flutter.barcode_wizard/items/v1', {items});"
-        f"localStorage.setItem('flutter.barcode_wizard/theme_mode', {mode});"
-    )
+    return f"localStorage.setItem('flutter.barcode_wizard/theme_mode', {mode});"
 
 
 def main() -> int:
     root = repo_root()
     build_dir = root / "build" / "web"
     if not (build_dir / "index.html").exists():
-        print("build/web missing; run: flutter build web --release")
+        print("build/web missing; run: flutter build web --release "
+              "--no-web-resources-cdn")
+        return 1
+    index_html = (build_dir / "index.html").read_text(encoding="utf-8")
+    if '<base href="/">' not in index_html:
+        print("build/web was built with a non-root --base-href "
+              "(the Pages build); rebuild without it for local "
+              "capture: flutter build web --release "
+              "--no-web-resources-cdn")
         return 1
     try:
         from playwright.sync_api import sync_playwright
@@ -164,7 +143,7 @@ def main() -> int:
                 page = context.new_page()
                 page.goto(url, wait_until="networkidle")
                 # Flutter web renders to canvas; give the first
-                # frames and the seeded list time to settle.
+                # frames and the self-seeded demo list time to settle.
                 page.wait_for_timeout(6000)
                 filename = f"{form}-{theme}.png"
                 page.screenshot(path=str(out_dir / filename))

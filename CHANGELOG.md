@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.0.2 — 2026-12-15
+
+- **Web demo items.** A first visit to the web build seeds the
+  four items from the README screenshots (Nutella, Example
+  Widget, Thai Peanut Noodle Kit, Chocolate Bar) into the
+  local store, with a dismissible banner explaining they are
+  demo data. Web only — Android/iOS first run stays empty —
+  and local only: the Firestore store is never seeded and demo
+  items never migrate. Seeding is first-visit only (a flag
+  separate from the items key), so deleting the demo items
+  stays deleted and existing visitors are untouched. Help
+  gains a "Restore demo items" action that re-adds missing
+  demo items without overwriting anything already present.
+  No image URLs, so the demo still makes zero third-party
+  requests. Screenshots recaptured from the self-seeding
+  build; the capture tool no longer seeds items itself.
+
 ## 3.0.1 — 2026-12-15
 
 - **GitHub Pages deployment.** v3.0.0 shipped CI that built the

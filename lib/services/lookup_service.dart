@@ -77,7 +77,7 @@ class OpenFactsLookupService implements ProductLookupService {
 
   /// Open Food Facts asks every application to identify itself.
   static const String userAgent =
-      'BarcodeWizard/3.0.1 (https://github.com/enonymous1/flutter-barcode-wizard)';
+      'BarcodeWizard/3.0.2 (https://github.com/enonymous1/flutter-barcode-wizard)';
 
   static const String _fields =
       'code,product_name,product_name_en,brands,quantity,'

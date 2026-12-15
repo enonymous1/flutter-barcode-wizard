@@ -9,6 +9,7 @@ import 'screens/help_screen.dart';
 import 'screens/items_screen.dart';
 import 'screens/scan_screen.dart';
 import 'services/auth_service.dart';
+import 'services/demo_items.dart';
 import 'services/item_store.dart';
 import 'services/lookup_service.dart';
 import 'theme.dart';
@@ -31,6 +32,7 @@ class BarcodeWizardApp extends StatefulWidget {
     this.localStore,
     this.firestoreStore,
     this.authService,
+    this.demoSeeder,
     this.firebaseConfigured = false,
     this.enableCamera = true,
     super.key,
@@ -47,6 +49,10 @@ class BarcodeWizardApp extends StatefulWidget {
   /// Only supplied when Firebase initialized successfully.
   final ItemStore? firestoreStore;
   final AuthService? authService;
+
+  /// Injectable for tests; defaults to the real platform
+  /// (web seeds demo items on first visit, native never does).
+  final DemoItemSeeder? demoSeeder;
   final bool firebaseConfigured;
 
   /// False in widget tests; manual entry still works.
@@ -60,8 +66,10 @@ class _BarcodeWizardAppState extends State<BarcodeWizardApp> {
   late final ItemStore _localStore;
   late final ItemListController _listController;
   late final ScanController _scanController;
+  late final DemoItemSeeder _demoSeeder;
   AuthController? _authController;
   int _tabIndex = 0;
+  bool _demoBannerDismissed = true;
 
   bool get _signedIn => _authController?.user != null;
 
@@ -76,6 +84,7 @@ class _BarcodeWizardAppState extends State<BarcodeWizardApp> {
   void initState() {
     super.initState();
     _localStore = widget.localStore ?? LocalItemStore();
+    _demoSeeder = widget.demoSeeder ?? DemoItemSeeder();
     _listController = ItemListController(store: _localStore, userId: 'local');
     _scanController = ScanController(
       lookup: widget.lookupService ?? OpenFactsLookupService(),
@@ -87,7 +96,39 @@ class _BarcodeWizardAppState extends State<BarcodeWizardApp> {
         _applyStoreForAuthState();
       }
     }
-    _listController.load();
+    _initialize();
+  }
+
+  /// Seeds web demo items (first visit, local mode only) before
+  /// the first load, so the list never flashes empty then fills.
+  Future<void> _initialize() async {
+    if (_storageMode != StorageMode.firestore) {
+      await _demoSeeder.seedIfFirstVisit();
+    }
+    _demoBannerDismissed = await _demoSeeder.bannerDismissed();
+    await _listController.load();
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  bool get _demoBannerEligible {
+    return _demoSeeder.isWeb &&
+        !_demoBannerDismissed &&
+        _storageMode != StorageMode.firestore;
+  }
+
+  Future<void> _dismissDemoBanner() async {
+    await _demoSeeder.dismissBanner();
+    if (mounted) {
+      setState(() => _demoBannerDismissed = true);
+    }
+  }
+
+  Future<int> _restoreDemoItems() async {
+    final added = await _demoSeeder.restoreMissing();
+    await _listController.load();
+    return added;
   }
 
   @override
@@ -138,6 +179,8 @@ class _BarcodeWizardAppState extends State<BarcodeWizardApp> {
       0 => ItemsScreen(
         controller: _listController,
         onScanRequested: () => setState(() => _tabIndex = 1),
+        showDemoBanner: _demoBannerEligible,
+        onDismissDemoBanner: _dismissDemoBanner,
       ),
       1 => ScanScreen(
         scanController: _scanController,
@@ -147,6 +190,10 @@ class _BarcodeWizardAppState extends State<BarcodeWizardApp> {
       _ => HelpScreen(
         storageMode: _storageMode,
         signedInEmail: _authController?.user?.email,
+        onRestoreDemoItems:
+            _demoSeeder.isWeb && _storageMode != StorageMode.firestore
+            ? _restoreDemoItems
+            : null,
       ),
     };
     return Scaffold(

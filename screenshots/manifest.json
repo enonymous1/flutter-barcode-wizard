@@ -1,6 +1,6 @@
 {
-  "captured_at": "2026-12-15T14:56:17.000567+00:00",
-  "commit": "b6efdfc24787914ec7f812c45f006078fe39d94d",
+  "captured_at": "2026-12-15T21:45:37.837445+00:00",
+  "commit": "c3a1e65ee70245e0b2be2a1eeb794423e2ac0d3d",
   "source": "flutter build web --release, served locally",
   "emulation": "Playwright device descriptors; not real hardware",
   "shots": [
